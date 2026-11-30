@@ -325,6 +325,11 @@ actor CodexService {
 
         // Live tokens belong to the running Codex CLI, which rotates them
         // itself: refreshing here would invalidate its refresh token.
+        // Backups are refreshed only when the usage call cannot work without
+        // it: a just-left account may still be held by a Codex process
+        // started before the switch, and if we rotate its single-use refresh
+        // token, that process later replays the old one and OpenAI revokes
+        // the whole login.
         if !isLive, Self.needsRefresh(tokens) {
             root = try await refresh(root: root, accountId: accountId)
             tokens = Self.tokens(of: root) ?? tokens
@@ -411,7 +416,7 @@ actor CodexService {
 
         let (data, http) = try await send(request)
         guard (200..<300).contains(http.statusCode) else {
-            log.error("[refresh] \(accountId) failed: HTTP \(http.statusCode)")
+            log.error("[refresh] \(accountId) failed: HTTP \(http.statusCode) error=\(Self.oauthErrorCode(data) ?? "unknown")")
             // invalid_grant / reused token: the user has to log in again.
             if http.statusCode == 400 || http.statusCode == 401 { throw .unauthorized }
             throw .http(status: http.statusCode, body: Self.snippet(data))
@@ -768,8 +773,12 @@ private extension CodexService {
         return nil
     }
 
+    /// Whether a backup must be refreshed before calling the usage endpoint.
+    /// Only the access token (~10 days) matters: the usage call never sends
+    /// the id_token, which expires after an hour, so refreshing on it
+    /// would rotate every idle account's refresh token hourly.
     static func needsRefresh(_ tokens: Tokens, now: Date = Date()) -> Bool {
-        idTokenNeedsRefresh(tokens.idToken, now: now) || accessTokenNeedsRefresh(tokens.accessToken, now: now)
+        accessTokenNeedsRefresh(tokens.accessToken, now: now)
     }
 
     /// Unreadable id_token counts as needing refresh (as in codex-switcher).
@@ -802,6 +811,25 @@ private extension CodexService {
     /// credentials, so only the status-bearing start is kept.
     static func snippet(_ data: Data) -> String {
         String(String(decoding: data, as: UTF8.self).prefix(200))
+    }
+
+    /// Machine-readable reason of a token-endpoint error (e.g.
+    /// `refresh_token_reused`, `invalid_grant`), safe to log: only the code
+    /// fields are read, never the description or anything echoed back.
+    /// Handles `{"error":"code"}` and `{"error":{"code"|"type":"…"}}`.
+    static func oauthErrorCode(_ data: Data) -> String? {
+        guard let root = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else { return nil }
+        let raw: String?
+        if let error = root["error"] as? [String: Any] {
+            raw = (error["code"] as? String) ?? (error["type"] as? String)
+        } else {
+            raw = (root["code"] as? String) ?? (root["error"] as? String)
+        }
+        guard let raw else { return nil }
+        // Codes are short identifiers; anything else is not ours to log.
+        let allowed = CharacterSet.alphanumerics.union(CharacterSet(charactersIn: "_-."))
+        guard raw.count <= 64, raw.unicodeScalars.allSatisfy(allowed.contains) else { return nil }
+        return raw
     }
 }
 
