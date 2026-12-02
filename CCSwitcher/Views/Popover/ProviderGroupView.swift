@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// One provider's group card: the live account with its limits, then the other
-/// in-scope accounts as rows. Used for Claude Code and Codex.
+/// in-scope accounts as rows. Used for Claude Code, Codex and Antigravity.
 struct ProviderGroupView: View {
     let provider: AIProviderType
 
@@ -9,6 +9,7 @@ struct ProviderGroupView: View {
     @EnvironmentObject private var menuBarConfig: MenuBarConfig
     @AppStorage("showFullEmail") private var showFullEmail = false
     @AppStorage("codexRestartAppServer") private var restartsAppServer = true
+    @AppStorage(AppState.antigravityRestartAppKey) private var restartsAntigravityApp = true
     @State private var showingAddConfirm = false
     @State private var showAllRows = false
     @State private var isSwitchingLive = false
@@ -26,7 +27,11 @@ struct ProviderGroupView: View {
     }
 
     private var title: LocalizedStringKey {
-        provider == .codex ? "Codex" : "Claude Code"
+        switch provider {
+        case .claudeCode: "Claude Code"
+        case .codex: "Codex"
+        case .antigravity: "Antigravity"
+        }
     }
 
     var body: some View {
@@ -101,6 +106,26 @@ struct ProviderGroupView: View {
                 .focusable(false)
                 .disabled(appState.isCredentialActionBusy || !appState.codexAvailable)
             }
+        } else if provider == .antigravity && appState.accounts(for: .antigravity).isEmpty {
+            // Antigravity installed, nothing added yet.
+            VStack(alignment: .leading, spacing: 8) {
+                Text("Add your Antigravity account")
+                    .font(.body.weight(.medium))
+                HStack(spacing: 8) {
+                    Button("Import current") {
+                        Task { await appState.importCurrentAntigravityLogin() }
+                    }
+                    .buttonStyle(.bordered)
+                    .tint(.brand)
+                    Button("Log in") {
+                        Task { await appState.loginNewAntigravityAccount() }
+                    }
+                    .buttonStyle(.bordered)
+                }
+                .controlSize(.small)
+                .focusable(false)
+                .disabled(appState.isCredentialActionBusy || !appState.antigravityAvailable)
+            }
         } else {
             HStack {
                 Text(emptyText)
@@ -122,6 +147,11 @@ struct ProviderGroupView: View {
 
     private var emptyText: String {
         let inProfile = appState.activeProfileId != nil
+        if provider == .antigravity {
+            return inProfile
+                ? String(localized: "No Antigravity accounts in this profile", bundle: L10n.bundle)
+                : String(localized: "No Antigravity accounts yet", bundle: L10n.bundle)
+        }
         if provider == .codex {
             return inProfile
                 ? String(localized: "No Codex accounts in this profile", bundle: L10n.bundle)
@@ -193,10 +223,10 @@ struct ProviderGroupView: View {
                     .lineLimit(1)
                     .truncationMode(.middle)
             }
-            if provider == .codex {
-                codexLimits(account)
-            } else {
-                claudeLimits(account)
+            switch provider {
+            case .codex: codexLimits(account)
+            case .antigravity: antigravityLimits(account, isLive: entry.isLive)
+            case .claudeCode: claudeLimits(account)
             }
         }
         .padding(.bottom, otherAccounts.isEmpty ? 0 : AppStyle.rowVerticalPadding)
@@ -283,6 +313,56 @@ struct ProviderGroupView: View {
 
         if (appState.codexAppServerRunning || appState.codexDesktopRunning) && !restartsAppServer {
             notice("Codex app-server or ChatGPT (Codex) running — they keep the previous account until restarted")
+        }
+    }
+
+    @ViewBuilder
+    private func antigravityLimits(_ account: Account, isLive: Bool) -> some View {
+        let usage = appState.antigravityUsage[account.id]
+        let error = appState.antigravityUsageErrors[account.id]
+        if let usage, !usage.groups.isEmpty {
+            ForEach(usage.groups) { group in
+                Text(group.shortName)
+                    .font(.caption2.weight(.semibold))
+                    .foregroundStyle(.textSecondary)
+                    .padding(.top, 2)
+                if let w = group.session {
+                    limitRow(label: "5h", utilization: w.usedPercent, kind: .session, reset: w.resetsAt.map(resetCountdownString(until:)))
+                }
+                if let w = group.weekly {
+                    limitRow(label: "7d", utilization: w.usedPercent, kind: .weekly, reset: w.resetsAt.map(resetCountdownString(until:)))
+                }
+            }
+            staleHint(appState.antigravityUsageSampledAt[account.id])
+        }
+        if let error {
+            statusLine(error, account: account)
+        } else if usage == nil {
+            statusLine(nil, account: account)
+        }
+        let unmanaged = AntigravityServiceError.unmanagedLogin(email: nil).localizedDescription
+        if error?.message == unmanaged || appState.errorMessage == unmanaged {
+            Button { SettingsDeepLink.open("antigravity") } label: {
+                Text("Open Antigravity settings")
+                    .font(.caption)
+                    .foregroundStyle(.brand)
+            }
+            .buttonStyle(.plain)
+            .focusable(false)
+        }
+
+        if !isLive && usage != nil {
+            notice("Usage is read only for the live account; this is the last reading.")
+        }
+
+        if appState.runningAntigravitySessions > 0 {
+            notice(appState.runningAntigravitySessions == 1
+                ? "1 agy session running — restart it to use the switched account"
+                : "\(appState.runningAntigravitySessions) agy sessions running — restart them to use the switched account")
+        }
+
+        if appState.antigravityAppRunning && !restartsAntigravityApp {
+            notice("Antigravity is running — it keeps the previous account until restarted")
         }
     }
 

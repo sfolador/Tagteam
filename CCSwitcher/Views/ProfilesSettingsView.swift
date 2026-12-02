@@ -243,6 +243,7 @@ private struct ProfileDetail: View {
 
             memberSection(.claudeCode, title: "Claude Code")
             memberSection(.codex, title: "Codex")
+            memberSection(.antigravity, title: "Antigravity")
         }
         .formStyle(.grouped)
     }

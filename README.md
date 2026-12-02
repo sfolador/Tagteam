@@ -5,7 +5,7 @@
 <h1 align="center">Tagteam</h1>
 
 <p align="center">
-  Switch your <b>Claude Code</b> and <b>Codex</b> accounts from the macOS menu bar, grouped into profiles.
+  Switch your <b>Claude Code</b>, <b>Codex</b> and <b>Google Antigravity</b> accounts from the macOS menu bar, grouped into profiles.
 </p>
 
 <p align="center">
@@ -22,7 +22,8 @@ When one account hits its usage limit, tag in a fresh one. Tagteam keeps a backu
 ## Features
 
 - **Claude Code and Codex in one place.** Each account shows its 5-hour and weekly limits. The account in use is at the top of its group, and every other account has a **Switch** button and a ⋯ menu (rename, re-authenticate, exclude from auto-switch, profiles, remove).
-- **Profiles.** Group accounts into profiles such as *Personal* and *Work*. Picking a profile makes one Claude Code and one Codex account live at once, and limits the list and auto-switch to that profile. An account can belong to several profiles.
+- **Google Antigravity too.** Antigravity accounts (the `agy` CLI and the Antigravity app) can be switched as well, with their Gemini and Claude/GPT quotas.
+- **Profiles.** Group accounts into profiles such as *Personal* and *Work*. Picking a profile makes one account per provider live at once, and limits the list and auto-switch to that profile. An account can belong to several profiles.
 - **Auto-switch.** When the Claude Code account in use reaches your threshold (90% by default), Tagteam switches to the account in the profile with the most quota left. A 5-minute cooldown prevents bouncing, and you can opt individual accounts out.
 - **Costs at a glance.** API-equivalent cost for today, 7 days and 30 days, plus the last 14 days, all computed from your local Claude Code logs.
 - **Menu bar modules and widgets.** Choose what the menu bar shows (account, session or weekly usage, cost, reset countdowns), and add desktop widgets in three sizes.
@@ -38,7 +39,7 @@ When one account hits its usage limit, tag in a fresh one. Tagteam keeps a backu
 
 The first time Tagteam reads the Claude Code credentials, macOS asks for keychain access; choose **Always Allow**.
 
-Requirements: macOS 14 or later, plus the [Claude Code CLI](https://docs.claude.com/en/docs/claude-code) and/or the [Codex CLI](https://github.com/openai/codex).
+Requirements: macOS 14 or later, plus the [Claude Code CLI](https://docs.claude.com/en/docs/claude-code), the [Codex CLI](https://github.com/openai/codex) and/or [Google Antigravity](https://antigravity.google) (app or `agy` CLI).
 
 **Upgrading from CCSwitcher:** Tagteam keeps the same bundle identifier, so your accounts, profiles and settings carry over. Quit CCSwitcher, install Tagteam, and delete the old app.
 
@@ -58,6 +59,14 @@ Requirements: macOS 14 or later, plus the [Claude Code CLI](https://docs.claude.
 - Recent Codex versions keep the login in memory, in the `codex app-server` daemon and in the ChatGPT (Codex) desktop app. On every switch Tagteam closes both gracefully, swaps the file, then starts them again, but only if they were running. You can turn this off in Settings → Codex.
 - Tagteam never refreshes the tokens of the live Codex account, because refresh tokens are single-use and belong to the CLI. Only stored accounts are refreshed, and the new tokens are saved before use.
 - Interactive `codex` sessions that are already open keep their account until you restart them; the popover shows how many are running.
+
+### Google Antigravity
+
+- The `agy` CLI and the Antigravity app keep their Google login in one keychain item (service `gemini`, account `antigravity`). A switch rewrites that item through `/usr/bin/security`, the same way `agy` writes it. Each account's login is kept verbatim in the keychain item `CCSwitcher-antigravity-backups`.
+- Before overwriting the login, Tagteam saves it into the backup of the account that owns it (matched by Google email). A login Tagteam doesn't manage is never overwritten: import it first.
+- The Antigravity app keeps the login in memory, so a switch quits it gracefully and reopens it, but only if it was running. You can turn this off in Settings → Antigravity. Open `agy` sessions keep their account until you restart them.
+- **Log in new account** saves the current login, signs Antigravity out and opens `agy` in Terminal; sign in there or in the Antigravity app and Tagteam adds the account. Cancelling puts the previous login back.
+- Quotas come from `agy usage`, which only knows the live account: the other accounts show their last reading. Tagteam never sends Antigravity's tokens anywhere itself.
 
 ## Build from source
 

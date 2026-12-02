@@ -16,5 +16,7 @@
   - `ClaudeService.swift`: Wraps `claude` CLI (auth/status).
   - `KeychainService.swift`: Manages OAuth tokens via `/usr/bin/security`.
   - `*Parser.swift`: Parses `~/.claude/` JSON caches (Activity/Cost/Stats).
+  - `CodexService.swift` / `CodexCredentialStore.swift`: Codex accounts (`~/.codex/auth.json` swap, keychain backups).
+  - `AntigravityService.swift`: Google Antigravity accounts (`gemini`/`antigravity` keychain item swap, `agy usage`); state in `AppState+Antigravity.swift`.
 - **Models**: `Account.swift`, `*Data.swift` (usage/cost/activity).
 - **Views**: `MainMenuView.swift` (dropdown), `SettingsView.swift` (native window), `HiddenWindowView.swift` (LSUIElement keepalive workaround).

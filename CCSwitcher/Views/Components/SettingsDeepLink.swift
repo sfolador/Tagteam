@@ -1,7 +1,7 @@
 import AppKit
 
 /// One place for "open Settings on section X" from the popover.
-/// Valid sections: general, profiles, menuBar, claudeCLI, codex, about
+/// Valid sections: general, profiles, menuBar, claudeCLI, claudeDesktop, codex, antigravity, about
 /// (`SettingsView.sectionIds`).
 @MainActor
 enum SettingsDeepLink {

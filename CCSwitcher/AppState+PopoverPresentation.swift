@@ -21,6 +21,6 @@ extension AppState {
     /// True while a switch, profile switch or login owns the live credentials.
     /// Includes `isSwitching`, so automatic switches disable the UI too.
     var isCredentialActionBusy: Bool {
-        isSwitching || isSwitchingProfile || isLoggingIn || isLoggingInCodex
+        isSwitching || isSwitchingProfile || isLoggingIn || isLoggingInCodex || isLoggingInAntigravity
     }
 }

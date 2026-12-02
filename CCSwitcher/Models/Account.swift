@@ -1,27 +1,27 @@
 import Foundation
 
-// MARK: - Provider Type (extensible for Gemini, Codex, etc.)
+// MARK: - Provider Type
 
 enum AIProviderType: String, Codable, CaseIterable, Identifiable {
     case claudeCode = "Claude Code"
-    case gemini = "Gemini"
     case codex = "Codex"
+    case antigravity = "Antigravity"
 
     var id: String { rawValue }
 
     var iconName: String {
         switch self {
         case .claudeCode: return "brain.head.profile"
-        case .gemini: return "sparkles"
         case .codex: return "chevron.left.forwardslash.chevron.right"
+        case .antigravity: return "sparkles"
         }
     }
 
     var configDirectory: String {
         switch self {
         case .claudeCode: return "~/.claude"
-        case .gemini: return "~/.gemini"
         case .codex: return "~/.codex"
+        case .antigravity: return "~/.gemini/antigravity-cli"
         }
     }
 }

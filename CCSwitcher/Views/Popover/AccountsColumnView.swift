@@ -1,12 +1,16 @@
 import SwiftUI
 
-/// Left popover column: Claude Code and Codex account groups.
+/// Left popover column: Claude Code, Codex and Antigravity account groups.
 /// No ScrollView: the shell owns scrolling.
 struct AccountsColumnView: View {
     @EnvironmentObject private var appState: AppState
 
     private var showsCodexGroup: Bool {
         appState.codexAvailable || !appState.accounts(for: .codex).isEmpty
+    }
+
+    private var showsAntigravityGroup: Bool {
+        appState.antigravityAvailable || !appState.accounts(for: .antigravity).isEmpty
     }
 
     var body: some View {
@@ -17,6 +21,9 @@ struct AccountsColumnView: View {
                 ProviderGroupView(provider: .claudeCode)
                 if showsCodexGroup {
                     ProviderGroupView(provider: .codex)
+                }
+                if showsAntigravityGroup {
+                    ProviderGroupView(provider: .antigravity)
                 }
             }
         }
@@ -53,6 +60,15 @@ struct AccountsColumnView: View {
                         Task { await appState.loginNewCodexAccount() }
                     } label: {
                         Text("Add Codex account").frame(maxWidth: .infinity)
+                    }
+                    .buttonStyle(.bordered)
+                }
+
+                if appState.antigravityAvailable {
+                    Button {
+                        Task { await appState.importCurrentAntigravityLogin() }
+                    } label: {
+                        Text("Import Antigravity login").frame(maxWidth: .infinity)
                     }
                     .buttonStyle(.bordered)
                 }

@@ -57,6 +57,23 @@ final class AppState: ObservableObject {
     @Published var codexAppServerRunning = false
     @Published var codexDesktopRunning = false
 
+    // MARK: - Antigravity (contract: see AppState+Antigravity.swift)
+
+    /// Live Antigravity account (the login in the `gemini`/`antigravity` keychain item).
+    @Published var activeAntigravityAccount: Account?
+    /// Last quota sample per account. Only the live account can be sampled
+    /// (`agy usage`), so the others keep the reading taken while they were
+    /// live; persisted so it survives a relaunch.
+    @Published var antigravityUsage: [UUID: AntigravityUsage] = [:]
+    @Published var antigravityUsageSampledAt: [UUID: Date] = [:]
+    @Published var antigravityUsageErrors: [UUID: UsageErrorState] = [:]
+    /// The `agy` CLI or the Antigravity app is installed.
+    @Published var antigravityAvailable = false
+    @Published var isLoggingInAntigravity = false
+    /// Interactive `agy` sessions; each keeps the account it started with.
+    @Published var runningAntigravitySessions = 0
+    @Published var antigravityAppRunning = false
+
     // MARK: - Services
 
     private let claudeService = ClaudeService.shared
@@ -135,6 +152,7 @@ final class AppState: ObservableObject {
         log.info("[init] Loading accounts from UserDefaults...")
         loadAccounts()
         loadProfiles()
+        loadAntigravityUsageCache()
         Task { await autoMapClaudeDesktopFolders() }
         log.info("[init] Loaded \(self.accounts.count) accounts, active: \(self.activeAccount?.id.uuidString ?? "none")")
     }
@@ -159,7 +177,7 @@ final class AppState: ObservableObject {
 
     /// Returns true only when a full refresh actually ran.
     private func refreshData() async -> Bool {
-        guard !isLoggingIn, !isLoggingInCodex, !isSwitchingProfile else {
+        guard !isLoggingIn, !isLoggingInCodex, !isLoggingInAntigravity, !isSwitchingProfile else {
             log.info("[refresh] Skipping: login or profile switch in progress")
             return false
         }
@@ -191,6 +209,7 @@ final class AppState: ObservableObject {
         // Codex never breaks the Claude refresh: every failure inside is
         // caught and recorded per account.
         await refreshCodex()
+        await refreshAntigravity()
 
         // Passive token health check (no CLI calls, keychain reads only)
         diagnoseTokenHealth()
@@ -309,7 +328,7 @@ final class AppState: ObservableObject {
         // entering while a switch is suspended mid-swap would back up the
         // WRONG live credential under the old active account's id — quietly
         // destroying that account's usable backup. Also blocks double-clicks.
-        guard !isSwitching, !isLoggingIn, !isLoggingInCodex else {
+        guard !isSwitching, !isLoggingIn, !isLoggingInCodex, !isLoggingInAntigravity else {
             log.warning("[loginNewAccount] Skipped: a switch or another login is in progress")
             return
         }
@@ -447,7 +466,9 @@ final class AppState: ObservableObject {
         switch account.provider {
         case .codex:
             Task { await CodexService.shared.removeStoredCredentials(forAccountId: account.id) }
-        case .claudeCode, .gemini:
+        case .antigravity:
+            Task { await AntigravityService.shared.removeStoredCredentials(forAccountId: account.id) }
+        case .claudeCode:
             keychain.removeAccountBackup(forAccountId: account.id.uuidString)
         }
         accounts.removeAll { $0.id == account.id }
@@ -461,7 +482,18 @@ final class AppState: ObservableObject {
         codexUsage[account.id] = nil
         codexUsageSampledAt[account.id] = nil
         codexUsageErrors[account.id] = nil
-        if account.provider == .codex {
+        forgetAntigravityUsage(account.id)
+        if account.provider == .antigravity {
+            // Same as Codex: the login may still be in the keychain item, and
+            // with no live account recorded it is not re-captured.
+            if account.isActive {
+                activeAntigravityAccount = nil
+                if let next = profileAccounts(for: .antigravity).first ?? accounts(for: .antigravity).first {
+                    log.info("[removeAccount] Removed live Antigravity account, switching to next remaining")
+                    Task { await switchTo(next) }
+                }
+            }
+        } else if account.provider == .codex {
             // The removed login may still sit in auth.json; with no live
             // account recorded, switchTo(_:) skips re-capturing it into a
             // backup we just deleted.
@@ -494,7 +526,9 @@ final class AppState: ObservableObject {
         switch account.provider {
         case .codex:
             return await switchCodex(to: account, refreshAfter: refreshAfter)
-        case .claudeCode, .gemini:
+        case .antigravity:
+            return await switchAntigravity(to: account, refreshAfter: refreshAfter)
+        case .claudeCode:
             return await switchClaude(to: account, refreshAfter: refreshAfter)
         }
     }
@@ -510,7 +544,7 @@ final class AppState: ObservableObject {
         // One credential mutation at a time: a switch already in flight (its
         // awaits leave the main actor free) or a running login must finish
         // before another switch may touch the keychain and ~/.claude.json.
-        guard !isSwitching, !isLoggingIn, !isLoggingInCodex else {
+        guard !isSwitching, !isLoggingIn, !isLoggingInCodex, !isLoggingInAntigravity else {
             log.warning("[switchTo] Skipped: another switch or a login is in progress")
             return false
         }
@@ -586,7 +620,7 @@ final class AppState: ObservableObject {
             log.info("[switchCodex] No switch needed (already live)")
             return true
         }
-        guard !isSwitching, !isLoggingIn, !isLoggingInCodex else {
+        guard !isSwitching, !isLoggingIn, !isLoggingInCodex, !isLoggingInAntigravity else {
             log.warning("[switchCodex] Skipped: another switch or a login is in progress")
             return false
         }
@@ -801,7 +835,7 @@ final class AppState: ObservableObject {
     /// burst the round-robin exists to prevent.
     private func evaluateAutoSwitch() async {
         guard autoSwitchEnabled, !isEvaluatingAutoSwitch else { return }
-        guard !isLoggingIn, !isLoggingInCodex, !isSwitching, !isSwitchingProfile, let active = activeAccount else { return }
+        guard !isLoggingIn, !isLoggingInCodex, !isLoggingInAntigravity, !isSwitching, !isSwitchingProfile, let active = activeAccount else { return }
         // An opted-out account is never left automatically either: the user
         // chose to be on it deliberately (e.g. a work account).
         guard !active.isExcludedFromAutoSwitch else { return }
@@ -937,7 +971,7 @@ final class AppState: ObservableObject {
         }
         // One credential mutation at a time — see loginNewAccount for why a
         // login during a suspended switch destroys a backup.
-        guard !isSwitching, !isLoggingIn, !isLoggingInCodex else {
+        guard !isSwitching, !isLoggingIn, !isLoggingInCodex, !isLoggingInAntigravity else {
             log.warning("[reauth] Skipped: a switch or another login is in progress")
             return
         }
@@ -1349,6 +1383,7 @@ final class AppState: ObservableObject {
         accounts = decoded
         activeAccount = accounts.first { $0.isActive && $0.provider == .claudeCode }
         activeCodexAccount = accounts.first { $0.isActive && $0.provider == .codex }
+        activeAntigravityAccount = accounts.first { $0.isActive && $0.provider == .antigravity }
         log.info("[loadAccounts] Loaded \(decoded.count) accounts")
     }
 
@@ -1412,7 +1447,7 @@ final class AppState: ObservableObject {
         switch account.provider {
         case .claudeCode: activeAccount = account
         case .codex: activeCodexAccount = account
-        case .gemini: break
+        case .antigravity: activeAntigravityAccount = account
         }
     }
 

@@ -11,11 +11,11 @@ struct SettingsView: View {
     @AppStorage("appLanguage") private var appLanguage = "auto"
     @AppStorage("autoSwitchEnabled") private var autoSwitchEnabled = false
     @AppStorage("autoSwitchThreshold") private var autoSwitchThreshold = 90.0
-    /// Selected tab id; the popover deep-links by writing "profiles" or "codex".
+    /// Selected tab id; the popover deep-links by writing "profiles", "codex" or "antigravity".
     @AppStorage("settingsSection") private var settingsSection = "general"
     @State private var launchAtLogin = false
 
-    private static let sectionIds = ["general", "profiles", "menuBar", "claudeCLI", "claudeDesktop", "codex", "about"]
+    private static let sectionIds = ["general", "profiles", "menuBar", "claudeCLI", "claudeDesktop", "codex", "antigravity", "about"]
 
     /// Unknown stored values fall back to the first tab.
     private var selectedSection: Binding<String> {
@@ -63,13 +63,19 @@ struct SettingsView: View {
                 }
                 .tag("codex")
 
+            AntigravitySettingsView()
+                .tabItem {
+                    Label("Antigravity", systemImage: "sparkles")
+                }
+                .tag("antigravity")
+
             aboutTab
                 .tabItem {
                     Label("About", systemImage: "info.circle")
                 }
                 .tag("about")
         }
-        .frame(width: 600, height: 480)
+        .frame(width: 680, height: 480)
         .onAppear {
             launchAtLogin = SMAppService.mainApp.status == .enabled
         }

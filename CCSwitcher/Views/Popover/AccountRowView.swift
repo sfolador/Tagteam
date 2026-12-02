@@ -20,6 +20,9 @@ struct AccountRowView: View {
     }
 
     private var fiveHour: Reading? {
+        if account.provider == .antigravity {
+            return appState.antigravityUsage[account.id]?.tightestSession.map { reading($0, label: "5h", kind: .session) }
+        }
         if account.provider == .codex {
             return appState.codexUsage[account.id]?.primary.map { reading($0, fallback: "5h", kind: .session) }
         }
@@ -29,6 +32,9 @@ struct AccountRowView: View {
     }
 
     private var sevenDay: Reading? {
+        if account.provider == .antigravity {
+            return appState.antigravityUsage[account.id]?.tightestWeekly.map { reading($0, label: "7d", kind: .weekly) }
+        }
         if account.provider == .codex {
             return appState.codexUsage[account.id]?.secondary.map { reading($0, fallback: "7d", kind: .weekly) }
         }
@@ -46,12 +52,25 @@ struct AccountRowView: View {
         )
     }
 
+    /// Antigravity windows are per model group; a row shows the most-used one.
+    private func reading(_ w: AntigravityUsage.Window, label: String, kind: LimitBarKind) -> Reading {
+        Reading(label: label, kind: kind, utilization: w.usedPercent, resetText: w.resetsAt.map(resetCountdownString(until:)))
+    }
+
     private var usageError: AppState.UsageErrorState? {
-        account.provider == .codex ? appState.codexUsageErrors[account.id] : appState.accountUsageErrors[account.id]
+        switch account.provider {
+        case .claudeCode: appState.accountUsageErrors[account.id]
+        case .codex: appState.codexUsageErrors[account.id]
+        case .antigravity: appState.antigravityUsageErrors[account.id]
+        }
     }
 
     private var sampledAt: Date? {
-        account.provider == .codex ? appState.codexUsageSampledAt[account.id] : appState.accountUsageSampledAt[account.id]
+        switch account.provider {
+        case .claudeCode: appState.accountUsageSampledAt[account.id]
+        case .codex: appState.codexUsageSampledAt[account.id]
+        case .antigravity: appState.antigravityUsageSampledAt[account.id]
+        }
     }
 
     private var hasExtraUsage: Bool {

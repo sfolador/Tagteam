@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// "+ Add ▾" accessory for a provider group's title row. While a login is in
-/// flight it turns into a spinner (with Cancel for Codex).
+/// flight it turns into a spinner (with Cancel for Codex and Antigravity).
 struct AddAccountMenu: View {
     let provider: AIProviderType
     /// Drives the inline "Add current login" confirm rendered by the group body.
@@ -12,11 +12,17 @@ struct AddAccountMenu: View {
         if isLoggingIn {
             HStack(spacing: 6) {
                 ProgressView().controlSize(.small)
-                Text("Waiting for browser login...")
+                Text(waitingText)
                     .font(.caption)
                     .foregroundStyle(.textSecondary)
-                if provider == .codex {
-                    Button("Cancel") { appState.cancelCodexLogin() }
+                if provider != .claudeCode {
+                    Button("Cancel") {
+                        if provider == .antigravity {
+                            appState.cancelAntigravityLogin()
+                        } else {
+                            appState.cancelCodexLogin()
+                        }
+                    }
                         .buttonStyle(.plain)
                         .font(.caption)
                         .foregroundStyle(.brand)
@@ -25,19 +31,27 @@ struct AddAccountMenu: View {
             }
         } else {
             Menu {
-                if provider != .codex {
+                switch provider {
+                case .claudeCode:
                     Button("Log in new account…") {
                         Task { await appState.loginNewAccount() }
                     }
                     Button("Add current login") {
                         withAnimation { showingAddConfirm = true }
                     }
-                } else {
+                case .codex:
                     Button("Log in new account…") {
                         Task { await appState.loginNewCodexAccount() }
                     }
                     Button("Import current Codex login") {
                         Task { await appState.importCurrentCodexLogin() }
+                    }
+                case .antigravity:
+                    Button("Log in new account…") {
+                        Task { await appState.loginNewAntigravityAccount() }
+                    }
+                    Button("Import current Antigravity login") {
+                        Task { await appState.importCurrentAntigravityLogin() }
                     }
                 }
             } label: {
@@ -51,12 +65,24 @@ struct AddAccountMenu: View {
         }
     }
 
+    private var waitingText: LocalizedStringKey {
+        provider == .antigravity ? "Waiting for sign-in in Terminal..." : "Waiting for browser login..."
+    }
+
     private var isLoggingIn: Bool {
-        provider == .codex ? appState.isLoggingInCodex : appState.isLoggingIn
+        switch provider {
+        case .claudeCode: appState.isLoggingIn
+        case .codex: appState.isLoggingInCodex
+        case .antigravity: appState.isLoggingInAntigravity
+        }
     }
 
     private var isAvailable: Bool {
-        provider == .codex ? appState.codexAvailable : appState.claudeAvailable
+        switch provider {
+        case .claudeCode: appState.claudeAvailable
+        case .codex: appState.codexAvailable
+        case .antigravity: appState.antigravityAvailable
+        }
     }
 }
 

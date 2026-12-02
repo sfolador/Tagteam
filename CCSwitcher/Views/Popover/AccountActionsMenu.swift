@@ -6,12 +6,13 @@ import SwiftUI
 final class AccountActionsModel: ObservableObject {
     @Published var isEditingLabel = false
     @Published var editingLabel = ""
-    @Published var pendingCodexRemoval = false
+    /// Codex and Antigravity logins live only in Tagteam's keychain, so removal asks first.
+    @Published var pendingRemoval = false
 }
 
 /// Trailing `⋯` button with every per-account action. Pair it with
 /// `.accountActions(account:model:)` on the host so the context menu, the
-/// Codex removal confirmation and the inline editor share the same state.
+/// removal confirmation and the inline editor share the same state.
 struct AccountActionsMenu: View {
     let account: Account
     @ObservedObject var model: AccountActionsModel
@@ -69,9 +70,9 @@ private struct AccountActionItems: View {
         }
         Divider()
         Button("Remove account", role: .destructive) {
-            // Codex logins are only stored in Tagteam's keychain, so removal asks first.
-            if account.provider == .codex {
-                model.pendingCodexRemoval = true
+            // Codex and Antigravity logins are only stored in Tagteam's keychain, so removal asks first.
+            if account.provider != .claudeCode {
+                model.pendingRemoval = true
             } else {
                 appState.removeAccount(account)
             }
@@ -116,21 +117,31 @@ private struct AccountActionsHost: ViewModifier {
     @ObservedObject var model: AccountActionsModel
     @EnvironmentObject private var appState: AppState
 
+    private var removalTitle: LocalizedStringKey {
+        account.provider == .antigravity ? "Remove Antigravity account?" : "Remove Codex account?"
+    }
+
+    private var removalMessage: LocalizedStringKey {
+        account.provider == .antigravity
+            ? "Remove this Antigravity account? Its stored login is deleted from Tagteam."
+            : "Remove this Codex account? Its stored login is deleted from Tagteam."
+    }
+
     func body(content: Content) -> some View {
         content
             .contextMenu { AccountActionItems(account: account, model: model) }
-            .confirmationDialog("Remove Codex account?", isPresented: $model.pendingCodexRemoval) {
+            .confirmationDialog(removalTitle, isPresented: $model.pendingRemoval) {
                 Button("Remove", role: .destructive) { appState.removeAccount(account) }
                     .disabled(appState.isCredentialActionBusy)
                 Button("Cancel", role: .cancel) {}
             } message: {
-                Text("Remove this Codex account? Its stored login is deleted from Tagteam.")
+                Text(removalMessage)
             }
     }
 }
 
 extension View {
-    /// Adds the account context menu and the Codex removal confirmation.
+    /// Adds the account context menu and the removal confirmation.
     func accountActions(account: Account, model: AccountActionsModel) -> some View {
         modifier(AccountActionsHost(account: account, model: model))
     }

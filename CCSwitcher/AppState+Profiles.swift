@@ -11,12 +11,13 @@ extension AppState {
         profiles.first { $0.id == activeProfileId }
     }
 
-    /// Live account for `provider` (Claude: `activeAccount`, Codex: `activeCodexAccount`).
+    /// Live account for `provider` (Claude: `activeAccount`, Codex: `activeCodexAccount`,
+    /// Antigravity: `activeAntigravityAccount`).
     func activeAccount(for provider: AIProviderType) -> Account? {
         switch provider {
         case .claudeCode: activeAccount
         case .codex: activeCodexAccount
-        case .gemini: nil
+        case .antigravity: activeAntigravityAccount
         }
     }
 
@@ -83,7 +84,7 @@ extension AppState {
     /// members, keep the live account if it is a member, else switch to the
     /// profile's last-active member for that provider, else its first member.
     func activateProfile(_ profile: Profile?) async {
-        guard !isSwitchingProfile, !isSwitching, !isLoggingIn, !isLoggingInCodex else {
+        guard !isSwitchingProfile, !isSwitching, !isLoggingIn, !isLoggingInCodex, !isLoggingInAntigravity else {
             log.warning("[activateProfile] Skipped: a switch or login is in progress")
             return
         }
@@ -101,7 +102,7 @@ extension AppState {
 
         var failures: [String] = []
         if let resolved {
-            for provider in [AIProviderType.claudeCode, .codex] {
+            for provider in [AIProviderType.claudeCode, .codex, .antigravity] {
                 guard let target = resolved.activationTarget(
                     for: provider, in: accounts, liveId: activeAccount(for: provider)?.id
                 ) else { continue }
@@ -132,7 +133,7 @@ extension AppState {
     /// Run `codex login` and add (or refresh) the resulting account; it joins
     /// the active profile, if any.
     func loginNewCodexAccount() async {
-        guard !isSwitching, !isLoggingIn, !isLoggingInCodex else {
+        guard !isSwitching, !isLoggingIn, !isLoggingInCodex, !isLoggingInAntigravity else {
             log.warning("[loginNewCodexAccount] Skipped: a switch or another login is in progress")
             return
         }
@@ -174,7 +175,7 @@ extension AppState {
 
     /// Adopt the login already present in ~/.codex/auth.json as an account.
     func importCurrentCodexLogin() async {
-        guard !isSwitching, !isLoggingIn, !isLoggingInCodex else {
+        guard !isSwitching, !isLoggingIn, !isLoggingInCodex, !isLoggingInAntigravity else {
             log.warning("[importCurrentCodexLogin] Skipped: a switch or login is in progress")
             return
         }

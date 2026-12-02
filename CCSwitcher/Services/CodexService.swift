@@ -1003,8 +1003,8 @@ private extension CodexService {
 
 /// Runs a short command and collects stdout without blocking a thread: the
 /// termination handler and pipe EOF settle a continuation, and a watchdog task
-/// kills the process after `timeout` (result nil).
-private final class CapturedProcess: @unchecked Sendable {
+/// kills the process after `timeout` (result nil). Also used by AntigravityService.
+final class CapturedProcess: @unchecked Sendable {
     private let lock = NSLock()
     private let process = Process()
     private var data = Data()

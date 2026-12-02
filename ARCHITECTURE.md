@@ -523,6 +523,32 @@ Running `codex` sessions keep their in-memory tokens and may rewrite `auth.json`
 - A 401 triggers one refresh for backup accounts; a 403 is treated as a Cloudflare challenge and never refreshed.
 - `AppState.refreshCodex()` (`AppState.swift:1254`) polls the live account every cycle plus one other account round-robin, honoring `Retry-After`.
 
+## Antigravity Accounts — Token Flow
+
+Google Antigravity (`agy` CLI, Antigravity.app, bundle id `com.google.antigravity`) stores its OAuth login in one generic-password item: service `gemini`, account `antigravity`. Both write it with go-keyring, which shells out to `/usr/bin/security`; the value is `go-keyring-base64:` + base64 of `{"token":{"access_token","refresh_token","expiry",…},"auth_method","id_token_email"}`. `AntigravityKeychain` (`CCSwitcher/Services/AntigravityService.swift`) reads it with `find-generic-password -w` and writes it with `security -i` (the secret goes through stdin, never argv), then reads it back to confirm.
+
+**Identity.** `id_token_email` is the account key (`Account.providerAccountId`, lowercased). A SHA-256 fingerprint of the refresh token tells "same sign-in" from "new sign-in"; the token itself is never kept outside the keychain.
+
+**Backups.** Each account's raw value is kept verbatim in the keychain item `CCSwitcher-antigravity-backups` / `all-accounts` (the same `CodexCredentialStore` type, another service name).
+
+**Switch A → B** (`switchAccount(to:from:restartApp:)`):
+
+```
+1. Read B's backup first                       (failure here touches nothing)
+2. Quit Antigravity.app if running (setting "antigravityRestartApp", default on)
+   and wait for it and its language_server to exit (15 s, else .appStillRunning)
+3. Re-capture the live item into its owner's backup (matched by email);
+   a login no stored account owns → .unmanagedLogin, nothing written
+4. Write B's value into gemini/antigravity
+5. Reopen the app if it was running
+```
+
+`agy` refreshes the 1-hour access token and writes it back; Google keeps the refresh token for the life of the login, so backups stay valid. Open `agy` sessions keep their in-memory login and write it back on refresh, so they must be restarted after a switch (`runningSessionCount()`).
+
+**Login** (`login()`): quit the app, re-capture the live login into its owner (unmanaged → refuse), delete the item, open a `.command` file running `agy` in Terminal, then poll the item every 2 s for up to 5 min. A login identical to the previous one (same email and refresh-token fingerprint) is ignored: that is an open session writing its old token back. Cancel or timeout restores the previous value if the item is still empty.
+
+**Usage.** `agy --log-file /dev/null usage --json` (the global flag keeps each poll from adding a log file) returns model groups, each with a `5h` and a `weekly` bucket (`remaining_fraction`, `reset_time`; the epoch means "not started"). Only the live account can be read, and only after checking the live email matches it. Samples are cached in UserDefaults (`com.ccswitcher.antigravityUsage`), so other accounts show their last reading.
+
 ---
 
 ## Profiles
