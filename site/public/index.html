@@ -3,24 +3,24 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Switch Claude Code and Codex accounts on Mac — Tagteam</title>
-<meta name="description" content="Tagteam is a free macOS menu-bar app that switches your Claude Code and Codex accounts in one click, grouped into profiles. Notarized, macOS 14 or later.">
+<title>Switch Claude Code, Codex and Antigravity accounts on Mac — Tagteam</title>
+<meta name="description" content="Tagteam is a free macOS menu-bar app that switches your Claude Code, Codex and Google Antigravity accounts in one click, grouped into profiles. Notarized, macOS 14 or later.">
 <link rel="canonical" href="https://tagteam.simonefolador.com/">
 <meta name="theme-color" content="#f6f0e4">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Tagteam">
-<meta property="og:title" content="Tagteam — Switch Claude Code and Codex accounts from the menu bar">
-<meta property="og:description" content="When one account hits its limit, tag in a fresh one. Claude Code and Codex accounts, grouped into profiles, on macOS.">
+<meta property="og:title" content="Tagteam — Switch Claude Code, Codex and Antigravity accounts from the menu bar">
+<meta property="og:description" content="When one account hits its limit, tag in a fresh one. Claude Code, Codex and Antigravity accounts, grouped into profiles, on macOS.">
 <meta property="og:url" content="https://tagteam.simonefolador.com/">
-<meta property="og:image" content="https://tagteam.simonefolador.com/social-card.png?v=2">
+<meta property="og:image" content="https://tagteam.simonefolador.com/social-card.png?v=3">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Tagteam: switch Claude Code and Codex accounts from the macOS menu bar">
+<meta property="og:image:alt" content="Tagteam: switch Claude Code, Codex and Antigravity accounts from the macOS menu bar">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Tagteam — Switch Claude Code and Codex accounts from the menu bar">
-<meta name="twitter:description" content="When one account hits its limit, tag in a fresh one. Profiles for Claude Code and Codex on macOS.">
-<meta name="twitter:image" content="https://tagteam.simonefolador.com/social-card.png?v=2">
-<meta name="twitter:image:alt" content="Tagteam: switch Claude Code and Codex accounts from the macOS menu bar">
+<meta name="twitter:title" content="Tagteam — Switch Claude Code, Codex and Antigravity accounts from the menu bar">
+<meta name="twitter:description" content="When one account hits its limit, tag in a fresh one. Profiles for Claude Code, Codex and Antigravity on macOS.">
+<meta name="twitter:image" content="https://tagteam.simonefolador.com/social-card.png?v=3">
+<meta name="twitter:image:alt" content="Tagteam: switch Claude Code, Codex and Antigravity accounts from the macOS menu bar">
 <link rel="icon" type="image/png" sizes="32x32" href="/icon-32.png">
 <link rel="icon" type="image/png" sizes="64x64" href="/icon-64.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -33,10 +33,10 @@
   "@id": "https://tagteam.simonefolador.com/#app",
   "name": "Tagteam",
   "url": "https://tagteam.simonefolador.com/",
-  "description": "A macOS menu-bar app that switches Claude Code and Codex accounts, grouped into profiles.",
+  "description": "A macOS menu-bar app that switches Claude Code, Codex and Google Antigravity accounts, grouped into profiles.",
   "applicationCategory": "DeveloperApplication",
   "operatingSystem": "macOS 14 or later",
-  "softwareRequirements": "Claude Code CLI and/or Codex CLI",
+  "softwareRequirements": "Claude Code CLI, Codex CLI and/or Google Antigravity",
   "isAccessibleForFree": true,
   "downloadUrl": "https://tagteam.simonefolador.com/download/Tagteam.zip",
   "image": "https://tagteam.simonefolador.com/icon-512.png",
@@ -165,6 +165,7 @@
   .band .section-head p { color: #b9c2cb; }
   .band code { background: rgba(255,255,255,.09); color: #f6f0e4; }
   .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .col.full { grid-column: 1 / -1; }
   .col { padding: 30px; border-radius: var(--radius); border: 1px solid rgba(255,255,255,.12); background: rgba(255,255,255,.04); }
   .col h3 { font-family: var(--display); font-size: 24px; margin: 0 0 14px; font-weight: 700; }
   .col ul { margin: 0; padding-left: 20px; display: grid; gap: 10px; color: #cfd6dc; font-size: 16px; }
@@ -267,7 +268,7 @@
         <span class="eyebrow rise d1">Free macOS menu-bar app</span>
         <h1 class="rise d1">Hit a limit? <em>Tag in</em> a fresh account.</h1>
         <p class="lede rise d2">
-          Tagteam switches your <strong>Claude Code</strong> and <strong>Codex</strong> accounts from the menu bar, grouped into profiles like Personal and Work.
+          Tagteam switches your <strong>Claude Code</strong>, <strong>Codex</strong> and <strong>Google Antigravity</strong> accounts from the menu bar, grouped into profiles like Personal and Work.
           It keeps a backup of every account you add and swaps it in with one click: no logout, no browser login, no terminal.
         </p>
         <div class="cta-row rise d3">
@@ -281,8 +282,8 @@
           </a>
         </div>
         <div class="meta rise d3">
-          Free · <span data-version>Version 2.1.2</span> · macOS 14+<br>
-          <strong>Notarized by Apple</strong> · <a href="https://github.com/sfolador/Tagteam/releases/tag/v2.1.2" rel="noopener">Release notes</a>
+          Free · <span data-version>Version 2.2.0</span> · macOS 14+<br>
+          <strong>Notarized by Apple</strong> · <a href="https://github.com/sfolador/Tagteam/releases/tag/v2.2.0" rel="noopener">Release notes</a>
         </div>
       </div>
 
@@ -298,12 +299,12 @@
       </div>
       <div class="features">
         <article class="feature wide">
-          <h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="11" height="11" rx="3"/><rect x="10" y="9" width="11" height="11" rx="3"/></svg>Claude Code and Codex together</h3>
-          <p>Each account shows its 5-hour and weekly limits. The account in use sits at the top of its group; every other account has a <strong>Switch</strong> button and a ⋯ menu to rename, re-authenticate, exclude from auto-switch, manage profiles or remove.</p>
+          <h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="11" height="11" rx="3"/><rect x="10" y="9" width="11" height="11" rx="3"/></svg>Claude Code, Codex and Antigravity together</h3>
+          <p>Each account shows its 5-hour and weekly limits (for Antigravity, per model group: Gemini, and Claude and GPT). The account in use sits at the top of its group; every other account has a <strong>Switch</strong> button and a ⋯ menu to rename, re-authenticate, exclude from auto-switch, manage profiles or remove.</p>
         </article>
         <article class="feature wide">
           <h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h10M4 17h6"/></svg>Profiles</h3>
-          <p>Group accounts into profiles such as <em>Personal</em> and <em>Work</em>. Picking a profile makes one Claude Code and one Codex account live at once, and limits the list and auto-switch to that profile. An account can belong to several profiles.</p>
+          <p>Group accounts into profiles such as <em>Personal</em> and <em>Work</em>. Picking a profile makes one account per tool live at once (Claude Code, Codex, Antigravity), and limits the list and auto-switch to that profile. An account can belong to several profiles.</p>
         </article>
         <article class="feature">
           <h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h11l-3-3M17 17H6l3 3"/></svg>Auto-switch</h3>
@@ -354,6 +355,14 @@
           <li>The Codex app-server and the ChatGPT (Codex) desktop app are closed gracefully, then reopened only if they were running.</li>
         </ul>
       </div>
+      <div class="col full">
+        <h3>Google Antigravity</h3>
+        <ul>
+          <li>The <code>agy</code> CLI and the Antigravity app share one login in the keychain. A switch rewrites it the same way <code>agy</code> does, and each account’s login is kept in the keychain.</li>
+          <li>Before overwriting, Tagteam saves the current login into the account that owns it (matched by Google email). A login Tagteam doesn’t manage is never overwritten.</li>
+          <li>The Antigravity app is closed gracefully, then reopened only if it was running. Quotas come from <code>agy usage</code>, and Tagteam never sends Antigravity’s tokens anywhere itself.</li>
+        </ul>
+      </div>
     </div>
   </div>
 </section>
@@ -393,13 +402,14 @@
       </details>
       <details>
         <summary>Which CLIs do I need?</summary>
-        <div class="answer"><p>macOS 14 or later, plus the <a href="https://docs.claude.com/en/docs/claude-code" rel="noopener">Claude Code CLI</a> and/or the <a href="https://github.com/openai/codex" rel="noopener">Codex CLI</a>. Install the one you use, or both.</p></div>
+        <div class="answer"><p>macOS 14 or later, plus the tools you use: the <a href="https://docs.claude.com/en/docs/claude-code" rel="noopener">Claude Code CLI</a>, the <a href="https://github.com/openai/codex" rel="noopener">Codex CLI</a> and/or <a href="https://antigravity.google" rel="noopener">Google Antigravity</a> (the app or the <code>agy</code> CLI; <code>agy</code> is needed to log in new accounts and read quotas).</p></div>
       </details>
       <details>
         <summary>Where are my credentials stored?</summary>
         <div class="answer">
           <p><strong>Claude Code:</strong> each account’s OAuth token and <code>oauthAccount</code> block are backed up, and the live account is the <code>Claude Code-credentials</code> keychain item plus <code>~/.claude.json</code>.</p>
           <p><strong>Codex:</strong> the live login is <code>~/.codex/auth.json</code> (mode <code>0600</code>), and each account’s file is kept verbatim in the keychain item <code>CCSwitcher-codex-backups</code>.</p>
+          <p><strong>Antigravity:</strong> the live login is the keychain item shared by the <code>agy</code> CLI and the Antigravity app, and each account’s login is kept verbatim in the keychain item <code>CCSwitcher-antigravity-backups</code>.</p>
           <p>Emails are masked in the app unless you choose to show them.</p>
         </div>
       </details>
@@ -408,6 +418,13 @@
         <div class="answer">
           <p>Recent Codex versions keep the login in memory, in the <code>codex app-server</code> daemon and in the ChatGPT (Codex) desktop app. On every switch Tagteam closes both gracefully, swaps the file, then starts them again, but only if they were running. You can turn this off in Settings → Codex.</p>
           <p>Interactive <code>codex</code> sessions that are already open keep their account until you restart them; the popover shows how many are running.</p>
+        </div>
+      </details>
+      <details>
+        <summary>How do I add a second Antigravity account?</summary>
+        <div class="answer">
+          <p>Import the account Antigravity already uses, then choose <strong>Log in new account</strong>. Tagteam keeps the current login, signs Antigravity out and opens <code>agy</code> in Terminal: sign in there or in the Antigravity app with the other Google account, and Tagteam adds it. Cancelling puts the previous login back.</p>
+          <p><code>agy usage</code> only reports the account in use, so the other accounts show their last reading. Open <code>agy</code> sessions keep their account until you restart them.</p>
         </div>
       </details>
       <details>
@@ -426,8 +443,8 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m-5-5 5 5 5-5M5 20h14"/></svg>
         Download Tagteam
       </a>
-      <a class="btn-ghost" href="https://github.com/sfolador/Tagteam/releases/tag/v2.1.2" rel="noopener">GitHub release</a>
-      <div class="meta">Free · <span data-version>Version 2.1.2</span> · <span data-size>3.6 MB ZIP</span><br>macOS 14 Sonoma or later</div>
+      <a class="btn-ghost" href="https://github.com/sfolador/Tagteam/releases/tag/v2.2.0" rel="noopener">GitHub release</a>
+      <div class="meta">Free · <span data-version>Version 2.2.0</span> · <span data-size>3.6 MB ZIP</span><br>macOS 14 Sonoma or later</div>
     </div>
     <div class="support">
       <p>Tagteam is free and made by one developer. If it saves you a limit or two:</p>
@@ -440,7 +457,7 @@
 
   <footer>
     <span>© 2026 <a href="https://simonefolador.com">Simone Folador</a></span>
-    <span>Tagteam is an independent app, not affiliated with or endorsed by Anthropic or OpenAI.</span>
+    <span>Tagteam is an independent app, not affiliated with or endorsed by Anthropic, OpenAI or Google.</span>
     <span class="also">Credits: a fork of <a href="https://github.com/XueshiQiao/CCSwitcher" rel="noopener">CCSwitcher</a> by Xueshi Qiao; Codex support modelled on <a href="https://github.com/Lampese/codex-switcher" rel="noopener">Codex Switcher</a> by Lampese.</span>
     <span class="also">Also by me: <a href="https://tunnelflares.simonefolador.com/">TunnelFlares</a>, a menu-bar app for Cloudflare Tunnels · <a href="https://notabene.simonefolador.com/">NotaBene</a>, instant notes saved as plain files · <a href="https://ssdsync.simonefolador.com/">SSDSync</a>, automatic folder sync to external SSDs</span>
   </footer>
@@ -466,7 +483,7 @@
     probe.onload = () => {
       const art = document.getElementById("art");
       probe.className = "shot";
-      probe.alt = "The Tagteam popover: profiles across the top, Claude Code and Codex accounts with their limits";
+      probe.alt = "The Tagteam popover: profiles across the top, Claude Code, Codex and Antigravity accounts with their limits";
       probe.width = probe.naturalWidth; probe.height = probe.naturalHeight;
       art.classList.add("has-shot");
       art.appendChild(probe);
