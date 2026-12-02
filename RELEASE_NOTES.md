@@ -1,9 +1,14 @@
-## Tagteam 2.1.2
+## Tagteam 2.2.0
 
-### Codex stays logged in when you switch profiles
+### Google Antigravity accounts
 
-Switching profiles no longer leaves the Codex account you come back to logged out. Tagteam used to renew the tokens of idle Codex accounts every hour, including the one you had just switched away from. A Codex session still open on that account would then reuse an old token, and OpenAI revoked the whole login, so every daily switch ended in "token revoked" and a new `codex login`. Idle accounts are now renewed only when their access token actually expires (about every 10 days) or the usage check is rejected.
+Tagteam now switches Google Antigravity accounts too, next to Claude Code and Codex. The `agy` CLI and the Antigravity app share one login in the keychain; Tagteam keeps a copy of each account's login and swaps it in with one click.
 
-If an account is already revoked, log in to it once more after updating; later switches keep it working. When a renewal does fail, Tagteam's log now records OpenAI's reason (for example `refresh_token_reused`).
+- **Add accounts:** import the login Antigravity already uses, or choose **Log in new account**. Tagteam keeps the current login, signs Antigravity out and opens `agy` in Terminal: sign in there or in the Antigravity app, and the account is added. Cancelling puts the previous login back.
+- **Switch:** the current login is saved into the account it belongs to before it is replaced, and a login Tagteam doesn't manage is never overwritten. A running Antigravity app is closed gracefully and reopened (you can turn this off in Settings → Antigravity). Open `agy` sessions keep their account until you restart them; the popover shows how many are running.
+- **Quotas:** each account shows its 5-hour and weekly limits per model group (Gemini, and Claude and GPT), read with `agy usage`. Only the account in use can be read, so the others show their last reading.
+- Antigravity accounts work with profiles, and the new strings are translated into all five languages. Tagteam never sends Antigravity's tokens anywhere itself.
 
-**Full Changelog**: https://github.com/sfolador/Tagteam/compare/v2.1.1...v2.1.2
+Once you add an Antigravity account, don't go back to an older Tagteam version: it cannot read the account list.
+
+**Full Changelog**: https://github.com/sfolador/Tagteam/compare/v2.1.2...v2.2.0
